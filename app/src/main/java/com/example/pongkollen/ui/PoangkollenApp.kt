@@ -101,7 +101,8 @@ fun PoangkollenApp(
                 TodayScreen(
                     uiState = todayUiState,
                     onAddManualFood = viewModel::addManualFood,
-                    onDeleteFoodEntry = viewModel::deleteFoodEntry
+                    onDeleteFoodEntry = viewModel::deleteFoodEntry,
+                    onUpdateBudget = viewModel::updateBudget
                 )
             }
             composable(PoangkollenDestination.SCAN.route) {

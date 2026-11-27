@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.pongkollen.R
 import com.example.pongkollen.data.local.entity.FoodLogEntryEntity
+import com.example.pongkollen.ui.components.BudgetSettingsDialog
 import com.example.pongkollen.ui.components.ManualFoodDialog
 import com.example.pongkollen.ui.viewmodel.TodayUiState
 import kotlin.math.roundToInt
@@ -54,9 +56,11 @@ fun TodayScreen(
         grams: Double
     ) -> Unit,
     onDeleteFoodEntry: (Long) -> Unit,
+    onUpdateBudget: (Int, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showManualDialog by remember { mutableStateOf(false) }
+    var showBudgetDialog by remember { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -70,11 +74,23 @@ fun TodayScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text(
-                    text = stringResource(R.string.nav_today),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.nav_today),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { showBudgetDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = stringResource(R.string.cd_budget_settings)
+                        )
+                    }
+                }
             }
 
             item {
@@ -142,6 +158,18 @@ fun TodayScreen(
             onConfirm = { name, barcode, kcal, satFat, sugar, protein, fiber, grams ->
                 onAddManualFood(name, barcode, kcal, satFat, sugar, protein, fiber, grams)
                 showManualDialog = false
+            }
+        )
+    }
+
+    if (showBudgetDialog) {
+        BudgetSettingsDialog(
+            currentDailyTarget = uiState.budgetSummary.dailyTarget,
+            currentBaseWeeklyFlex = uiState.baseWeeklyFlex,
+            onDismiss = { showBudgetDialog = false },
+            onSave = { dailyTarget, weeklyFlexBank ->
+                onUpdateBudget(dailyTarget, weeklyFlexBank)
+                showBudgetDialog = false
             }
         )
     }

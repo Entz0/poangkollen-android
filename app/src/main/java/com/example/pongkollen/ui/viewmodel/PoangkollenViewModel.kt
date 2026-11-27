@@ -32,6 +32,7 @@ data class TodayUiState(
         dailyRemaining = 26,
         weeklyFlexRemaining = 35
     ),
+    val baseWeeklyFlex: Int = 35,
     val weeklyActivityBonus: Int = 0,
     val todayFoodEntries: List<FoodLogEntryEntity> = emptyList()
 )
@@ -94,6 +95,7 @@ class PoangkollenViewModel(
 
                 TodayUiState(
                     budgetSummary = summary,
+                    baseWeeklyFlex = budget.weeklyFlexBank,
                     weeklyActivityBonus = weeklyActivityBonus,
                     todayFoodEntries = todayEntries
                 )
@@ -260,6 +262,16 @@ class PoangkollenViewModel(
                     return PoangkollenViewModel(repository) as T
                 }
             }
+        }
+    }
+
+    fun updateBudget(dailyTarget: Int, weeklyFlexBank: Int) {
+        viewModelScope.launch {
+            repository.updateBudget(
+                dailyTarget = dailyTarget,
+                weeklyFlexBank = weeklyFlexBank
+            )
+            _snackbarEvents.tryEmit(R.string.msg_budget_saved)
         }
     }
 }

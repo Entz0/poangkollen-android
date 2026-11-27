@@ -78,7 +78,7 @@
     <string name="format_macro_grams">%1$.1f g</string>
     <string name="format_barcode_value">Streckkod: %1$s</string>
 
-    <!-- Step 5: Training & Activity Bonus -->
+    <!-- Training & Activity Bonus -->
     <string name="training_weekly_summary_title">Träningsbonus i veckan</string>
     <string name="training_weekly_flex_total">Total Veckobonus kvar: %1$d p</string>
     <string name="training_quick_presets">Snabbval</string>
@@ -93,4 +93,14 @@
     <string name="training_preset_walk_3km_title">Promenad 3 km</string>
     <string name="training_preset_gym_45min_title">Gympass 45 min</string>
     <string name="training_preset_run_5km_title">Löpning 5 km</string>
+
+    <!-- Budget Settings -->
+    <string name="cd_budget_settings">Ändra poängbudget</string>
+    <string name="settings_budget_title">Poängbudget</string>
+    <string name="settings_daily_target_label">Dagligt mål (p/dag)</string>
+    <string name="settings_weekly_flex_label">Veckobonus (p/vecka)</string>
+    <string name="settings_budget_hint">Oanvända dagspoäng sparas automatiskt i din Veckobonus.</string>
+    <string name="settings_validation_error">Ange minst 1 p/dag och 0 eller mer i Veckobonus</string>
+    <string name="action_save">Spara</string>
+    <string name="msg_budget_saved">Budget sparad</string>
 </resources>

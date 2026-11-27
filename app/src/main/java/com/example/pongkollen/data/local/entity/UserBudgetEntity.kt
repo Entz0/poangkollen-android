@@ -1,4 +1,4 @@
-package se.poangkollen.app.data.local.entity
+package com.example.pongkollen.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

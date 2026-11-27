@@ -1,4 +1,4 @@
-package se.poangkollen.app.domain
+package com.example.pongkollen.domain
 
 import kotlin.math.roundToInt
 

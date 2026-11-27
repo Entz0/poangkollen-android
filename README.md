@@ -17,7 +17,7 @@ En svensk Android-app för viktminskning och vardagskoll byggd i **Kotlin** och 
 
 ## Skärmdumpar
 
-> Tips: Lägg till 3 skärmdumpar från emulatorn eller mobilen i mappen `docs/screenshots/` och uppdatera filnamnen nedan.
+>
 
 | Idag | Butikskoll (Skanna) | Träning |
 | :---: | :---: | :---: |

@@ -1,3 +1,68 @@
 <resources>
     <string name="app_name">Poängkollen</string>
+
+    <!-- Navigation & Screens -->
+    <string name="nav_today">Idag</string>
+    <string name="nav_scan">Skanna</string>
+    <string name="nav_training">Träning</string>
+
+    <!-- Points & Budget -->
+    <string name="label_todays_points">Dagens poäng</string>
+    <string name="label_remaining_today">Kvar idag</string>
+    <string name="label_weekly_bonus">Veckobonus</string>
+    <string name="unit_points_full">poäng</string>
+    <string name="unit_points_short">p</string>
+    <string name="macro_calories">Kalorier</string>
+    <string name="macro_saturated_fat">Mättat fett</string>
+    <string name="macro_sugar">Socker</string>
+    <string name="macro_protein">Protein</string>
+    <string name="macro_fiber">Fiber</string>
+    <string name="format_points_used_of_target">%1$d / %2$d p</string>
+    <string name="format_points_value">%1$d p</string>
+    <string name="format_bonus_points_value">+%1$d p</string>
+    <string name="format_grams">%1$d g</string>
+    <string name="format_food_entry_subtitle">%1$d g • %2$d kcal • %3$d g protein</string>
+    <string name="label_logged_today">Loggat idag</string>
+    <string name="label_activity_bonus_this_week">Träningsbonus i veckan: +%1$d p</string>
+    <string name="cd_delete_entry">Ta bort post</string>
+
+    <!-- Scanner & Store Check -->
+    <string name="scanner_store_check">Butikskoll</string>
+    <string name="scanner_scan_barcode">Skanna streckkod</string>
+    <string name="action_log_food">Logga mat</string>
+    <string name="action_close">Stäng</string>
+    <string name="label_choose_amount">Välj mängd</string>
+    <string name="label_custom_weight_g">Egen vikt (g)</string>
+    <string name="action_add_manually">Lägg till manuellt</string>
+    <string name="scanner_product_not_found">Produkten hittades inte – lägg till manuellt</string>
+    <string name="scanner_network_error">Kunde inte hämta produkten – kontrollera anslutningen</string>
+    <string name="scanner_loading_product">Söker produkt…</string>
+    <string name="scanner_cached_offline">Sparad lokalt (offline)</string>
+    <string name="scanner_placeholder_text">Streckkodsläsaren och Butikskoll läggs till i nästa steg.</string>
+
+    <!-- Manual Food Dialog -->
+    <string name="manual_food_title">Lägg till livsmedel</string>
+    <string name="manual_food_name_label">Namn på livsmedel</string>
+    <string name="manual_food_per_100g_hint">Näringsvärde per 100 g</string>
+    <string name="manual_food_kcal_label">Kalorier (kcal)</string>
+    <string name="manual_food_sat_fat_label">Mättat fett (g)</string>
+    <string name="manual_food_sugar_label">Socker (g)</string>
+    <string name="manual_food_protein_label">Protein (g)</string>
+    <string name="manual_food_fiber_label">Fiber (g)</string>
+    <string name="manual_food_estimated_points">Beräknat: %1$d poäng</string>
+    <string name="manual_food_validation_error">Ange namn och en giltig vikt i gram</string>
+
+    <!-- Activity Presets & Training -->
+    <string name="activity_walk_1km">Promenad 1 km (+1 p)</string>
+    <string name="activity_walk_3km">Promenad 3 km (+3 p)</string>
+    <string name="activity_gym_45min">Gympass 45 min (+4 p)</string>
+    <string name="activity_run_5km">Löpning 5 km (+6 p)</string>
+    <string name="activity_custom_kcal">Egna kalorier (kcal)</string>
+    <string name="training_placeholder_text">Träningslogg och bonuspoäng läggs till i steg 5.</string>
+
+    <!-- Empty States & Alerts -->
+    <string name="empty_food_today">Inga livsmedel loggade idag</string>
+    <string name="empty_training_today">Ingen träning loggad idag</string>
+    <string name="msg_saved_to_diary">Sparat i dagboken</string>
+    <string name="msg_camera_permission_required">Kamerabehörighet krävs för att skanna streckkoder</string>
 </resources>

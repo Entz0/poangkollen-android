@@ -77,4 +77,20 @@
     <string name="format_kcal_value">%1$d kcal</string>
     <string name="format_macro_grams">%1$.1f g</string>
     <string name="format_barcode_value">Streckkod: %1$s</string>
+
+    <!-- Step 5: Training & Activity Bonus -->
+    <string name="training_weekly_summary_title">Träningsbonus i veckan</string>
+    <string name="training_weekly_flex_total">Total Veckobonus kvar: %1$d p</string>
+    <string name="training_quick_presets">Snabbval</string>
+    <string name="training_custom_section">Egen aktivitet</string>
+    <string name="training_custom_title_label">Aktivitet (valfritt)</string>
+    <string name="training_custom_default_title">Egen träning</string>
+    <string name="training_bonus_preview">Ger +%1$d poäng till Veckobonus</string>
+    <string name="training_log_activity">Logga träning</string>
+    <string name="training_logged_today">Träning idag</string>
+    <string name="training_validation_error">Ange förbrända kalorier större än 0</string>
+    <string name="training_preset_walk_1km_title">Promenad 1 km</string>
+    <string name="training_preset_walk_3km_title">Promenad 3 km</string>
+    <string name="training_preset_gym_45min_title">Gympass 45 min</string>
+    <string name="training_preset_run_5km_title">Löpning 5 km</string>
 </resources>

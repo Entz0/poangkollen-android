@@ -1,16 +1,12 @@
 package com.example.pongkollen.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -22,14 +18,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -38,11 +30,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.pongkollen.R
 import com.example.pongkollen.ui.screens.ScannerScreen
 import com.example.pongkollen.ui.screens.TodayScreen
+import com.example.pongkollen.ui.screens.TrainingScreen
 import com.example.pongkollen.ui.viewmodel.PoangkollenViewModel
 
 enum class PoangkollenDestination(
     val route: String,
-    @param:StringRes val labelRes: Int,
+    @StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
     TODAY("today", R.string.nav_today, Icons.Rounded.Today),
@@ -56,13 +49,14 @@ fun PoangkollenApp(
 ) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
-    val resources = LocalResources.current
+    val context = LocalContext.current
     val todayUiState by viewModel.todayUiState.collectAsState()
     val scannerUiState by viewModel.scannerUiState.collectAsState()
+    val trainingUiState by viewModel.trainingUiState.collectAsState()
 
     LaunchedEffect(viewModel) {
         viewModel.snackbarEvents.collect { messageResId ->
-            snackbarHostState.showSnackbar(resources.getString(messageResId))
+            snackbarHostState.showSnackbar(context.getString(messageResId))
         }
     }
 
@@ -121,38 +115,13 @@ fun PoangkollenApp(
                 )
             }
             composable(PoangkollenDestination.TRAINING.route) {
-                PlaceholderTabScreen(
-                    title = stringResource(R.string.nav_training),
-                    body = stringResource(R.string.training_placeholder_text)
+                TrainingScreen(
+                    uiState = trainingUiState,
+                    onLogPresetActivity = viewModel::logPresetActivity,
+                    onLogCustomCalories = viewModel::logCustomCalorieActivity,
+                    onDeleteActivityEntry = viewModel::deleteActivityEntry
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(
-    title: String,
-    body: String
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp)
-        )
     }
 }

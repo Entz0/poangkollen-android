@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.example.pongkollen.R
+import com.example.pongkollen.data.local.entity.ActivityLogEntryEntity
 import com.example.pongkollen.data.local.entity.CachedProductEntity
 import com.example.pongkollen.data.local.entity.FoodLogEntryEntity
 import com.example.pongkollen.data.repository.PoangkollenRepository
@@ -33,6 +34,13 @@ data class TodayUiState(
     ),
     val weeklyActivityBonus: Int = 0,
     val todayFoodEntries: List<FoodLogEntryEntity> = emptyList()
+)
+
+data class TrainingUiState(
+    val todayActivityEntries: List<ActivityLogEntryEntity> = emptyList(),
+    val todayBonusPoints: Int = 0,
+    val weeklyActivityBonus: Int = 0,
+    val weeklyFlexRemaining: Int = 35
 )
 
 sealed interface ScannerUiState {
@@ -95,6 +103,26 @@ class PoangkollenViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = TodayUiState()
+        )
+
+    val trainingUiState: StateFlow<TrainingUiState> = currentDate
+        .flatMapLatest { today ->
+            combine(
+                repository.observeActivityEntriesForDate(today),
+                todayUiState
+            ) { todayActivities, todayState ->
+                TrainingUiState(
+                    todayActivityEntries = todayActivities,
+                    todayBonusPoints = todayActivities.sumOf { it.bonusPoints },
+                    weeklyActivityBonus = todayState.weeklyActivityBonus,
+                    weeklyFlexRemaining = todayState.budgetSummary.weeklyFlexRemaining
+                )
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TrainingUiState()
         )
 
     init {
@@ -182,6 +210,45 @@ class PoangkollenViewModel(
     fun deleteFoodEntry(entryId: Long) {
         viewModelScope.launch {
             repository.deleteFoodEntry(entryId)
+        }
+    }
+
+    fun logPresetActivity(
+        titleSv: String,
+        bonusPoints: Int
+    ) {
+        viewModelScope.launch {
+            repository.logActivity(
+                titleSv = titleSv,
+                bonusPoints = bonusPoints,
+                burnedKcal = null,
+                date = currentDate.value
+            )
+            _snackbarEvents.tryEmit(R.string.msg_saved_to_diary)
+        }
+    }
+
+    fun logCustomCalorieActivity(
+        titleSv: String,
+        burnedKcal: Int
+    ) {
+        val bonusPoints = PointsCalculator.calculateActivityBonusPoints(burnedKcal)
+        if (bonusPoints <= 0) return
+
+        viewModelScope.launch {
+            repository.logActivity(
+                titleSv = titleSv,
+                bonusPoints = bonusPoints,
+                burnedKcal = burnedKcal,
+                date = currentDate.value
+            )
+            _snackbarEvents.tryEmit(R.string.msg_saved_to_diary)
+        }
+    }
+
+    fun deleteActivityEntry(entryId: Long) {
+        viewModelScope.launch {
+            repository.deleteActivityEntry(entryId)
         }
     }
 

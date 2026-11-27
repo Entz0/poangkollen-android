@@ -25,7 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -36,12 +36,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.pongkollen.R
+import com.example.pongkollen.ui.screens.ScannerScreen
 import com.example.pongkollen.ui.screens.TodayScreen
 import com.example.pongkollen.ui.viewmodel.PoangkollenViewModel
 
 enum class PoangkollenDestination(
     val route: String,
-    @StringRes val labelRes: Int,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
     TODAY("today", R.string.nav_today, Icons.Rounded.Today),
@@ -55,12 +56,13 @@ fun PoangkollenApp(
 ) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val todayUiState by viewModel.todayUiState.collectAsState()
+    val scannerUiState by viewModel.scannerUiState.collectAsState()
 
     LaunchedEffect(viewModel) {
         viewModel.snackbarEvents.collect { messageResId ->
-            snackbarHostState.showSnackbar(context.getString(messageResId))
+            snackbarHostState.showSnackbar(resources.getString(messageResId))
         }
     }
 
@@ -109,9 +111,13 @@ fun PoangkollenApp(
                 )
             }
             composable(PoangkollenDestination.SCAN.route) {
-                PlaceholderTabScreen(
-                    title = stringResource(R.string.scanner_store_check),
-                    body = stringResource(R.string.scanner_placeholder_text)
+                ScannerScreen(
+                    scannerUiState = scannerUiState,
+                    onBarcodeScanned = viewModel::onBarcodeScanned,
+                    onLogScannedFood = viewModel::logScannedFood,
+                    onDismissResult = viewModel::dismissScannerResult,
+                    onRetryLookup = viewModel::retryBarcodeLookup,
+                    onAddManualFood = viewModel::addManualFood
                 )
             }
             composable(PoangkollenDestination.TRAINING.route) {

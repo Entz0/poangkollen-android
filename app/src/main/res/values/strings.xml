@@ -65,4 +65,16 @@
     <string name="empty_training_today">Ingen träning loggad idag</string>
     <string name="msg_saved_to_diary">Sparat i dagboken</string>
     <string name="msg_camera_permission_required">Kamerabehörighet krävs för att skanna streckkoder</string>
+
+    <!-- Scanner & Butikskoll -->
+    <string name="action_grant_camera_permission">Tillåt kamera</string>
+    <string name="scanner_aim_hint">Rikta kameran mot en streckkod</string>
+    <string name="scanner_retry">Försök igen</string>
+    <string name="scanner_enter_barcode">Skriv streckkod</string>
+    <string name="scanner_barcode_label">Streckkod (EAN)</string>
+    <string name="action_search">Sök</string>
+    <string name="scanner_store_check_badge">Butikskoll – loggas inte förrän du trycker Logga mat</string>
+    <string name="format_kcal_value">%1$d kcal</string>
+    <string name="format_macro_grams">%1$.1f g</string>
+    <string name="format_barcode_value">Streckkod: %1$s</string>
 </resources>

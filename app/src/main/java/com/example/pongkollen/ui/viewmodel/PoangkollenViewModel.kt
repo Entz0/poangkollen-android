@@ -10,13 +10,16 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.example.pongkollen.R
+import com.example.pongkollen.data.local.entity.CachedProductEntity
 import com.example.pongkollen.data.local.entity.FoodLogEntryEntity
 import com.example.pongkollen.data.repository.PoangkollenRepository
+import com.example.pongkollen.data.repository.ProductLookupResult
 import com.example.pongkollen.domain.BudgetSummary
 import com.example.pongkollen.domain.PointsCalculator
 import java.time.LocalDate
@@ -32,6 +35,17 @@ data class TodayUiState(
     val todayFoodEntries: List<FoodLogEntryEntity> = emptyList()
 )
 
+sealed interface ScannerUiState {
+    data object Scanning : ScannerUiState
+    data class Loading(val barcode: String) : ScannerUiState
+    data class ProductFound(
+        val product: CachedProductEntity,
+        val fromCache: Boolean
+    ) : ScannerUiState
+    data class ProductNotFound(val barcode: String) : ScannerUiState
+    data class NetworkError(val barcode: String) : ScannerUiState
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class PoangkollenViewModel(
     private val repository: PoangkollenRepository
@@ -41,6 +55,9 @@ class PoangkollenViewModel(
 
     private val _snackbarEvents = MutableSharedFlow<Int>(extraBufferCapacity = 1)
     val snackbarEvents: SharedFlow<Int> = _snackbarEvents.asSharedFlow()
+
+    private val _scannerUiState = MutableStateFlow<ScannerUiState>(ScannerUiState.Scanning)
+    val scannerUiState: StateFlow<ScannerUiState> = _scannerUiState.asStateFlow()
 
     val todayUiState: StateFlow<TodayUiState> = currentDate
         .flatMapLatest { today ->
@@ -53,8 +70,6 @@ class PoangkollenViewModel(
             ) { budget, todayEntries, weekEntries, weeklyActivityBonus ->
                 val todayFoodPoints = todayEntries.sumOf { it.points }
 
-                // Group earlier days this week that have logged food so unused points
-                // roll over into Veckobonus and overages deduct from it.
                 val previousDaysFoodPoints = weekEntries
                     .filter { it.dateIso < todayIso }
                     .groupBy { it.dateIso }
@@ -95,6 +110,48 @@ class PoangkollenViewModel(
         }
     }
 
+    fun onBarcodeScanned(rawBarcode: String) {
+        val barcode = rawBarcode.trim()
+        if (barcode.isEmpty() || _scannerUiState.value !is ScannerUiState.Scanning) return
+        lookupBarcode(barcode)
+    }
+
+    fun retryBarcodeLookup(barcode: String) {
+        val clean = barcode.trim()
+        if (clean.isEmpty()) return
+        lookupBarcode(clean)
+    }
+
+    private fun lookupBarcode(barcode: String) {
+        _scannerUiState.value = ScannerUiState.Loading(barcode)
+        viewModelScope.launch {
+            _scannerUiState.value = when (val result = repository.lookupProductByBarcode(barcode)) {
+                is ProductLookupResult.Found -> ScannerUiState.ProductFound(
+                    product = result.product,
+                    fromCache = result.fromCache
+                )
+                is ProductLookupResult.NotFound -> ScannerUiState.ProductNotFound(result.barcode)
+                is ProductLookupResult.NetworkError -> ScannerUiState.NetworkError(result.barcode)
+            }
+        }
+    }
+
+    fun logScannedFood(product: CachedProductEntity, grams: Double) {
+        viewModelScope.launch {
+            repository.logFood(
+                product = product,
+                grams = grams,
+                date = currentDate.value
+            )
+            _scannerUiState.value = ScannerUiState.Scanning
+            _snackbarEvents.tryEmit(R.string.msg_saved_to_diary)
+        }
+    }
+
+    fun dismissScannerResult() {
+        _scannerUiState.value = ScannerUiState.Scanning
+    }
+
     fun addManualFood(
         nameSv: String,
         barcode: String? = null,
@@ -117,6 +174,7 @@ class PoangkollenViewModel(
                 grams = grams,
                 date = currentDate.value
             )
+            _scannerUiState.value = ScannerUiState.Scanning
             _snackbarEvents.tryEmit(R.string.msg_saved_to_diary)
         }
     }
